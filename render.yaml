@@ -25,7 +25,6 @@ services:
   - type: web
     name: fiscal-malawi-web
     env: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
@@ -62,3 +61,4 @@ services:
 databases:
   - name: fiscal-malawi-db
     plan: free
+
