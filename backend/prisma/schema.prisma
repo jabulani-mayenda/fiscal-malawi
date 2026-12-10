@@ -1,0 +1,187 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  status    String   @default("active")
+  createdAt          DateTime @default(now())
+
+  memberships Membership[]
+  transactions Transaction[]
+}
+
+model Organisation {
+  id           String       @id @default(uuid())
+  name         String
+  status       String       @default("active")
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+  transactions Transaction[]
+  auditEvents  AuditEvent[]
+  ruleVersions RuleVersion[]
+  alerts       Alert[]
+  cases        InvestigationCase[]
+  invitations  Invitation[]
+}
+
+model Membership {
+  id             String       @id @default(uuid())
+  userId         String
+  organisationId String
+  role           String       @default("business_owner")
+  status         String       @default("active")
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organisationId])
+  @@index([organisationId, status])
+}
+
+model Invitation {
+  id               String       @id @default(uuid())
+  organisationId   String
+  email            String
+  role             String
+  tokenHash        String       @unique
+  createdByUserId  String
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime     @default(now())
+  organisation     Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, email, acceptedAt])
+}
+
+model Transaction {
+  id            String   @id @default(uuid())
+  amount        Decimal  @db.Decimal(20, 2)
+  timestamp     DateTime @default(now())
+  paymentMethod String
+  currency      String?
+  createdAt     DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  sourceReference String?
+
+  anomalies Anomaly[]
+  alerts    Alert[]
+
+  @@unique([organisationId, sourceReference])
+  @@index([organisationId, createdAt])
+}
+
+model RuleVersion {
+  id               String       @id @default(uuid())
+  organisationId   String
+  code             String
+  version          Int
+  currency         String
+  thresholdAmount  Decimal      @db.Decimal(20, 2)
+  priority         Int           @default(3)
+  status           String        @default("draft")
+  createdByUserId  String
+  approvedByUserId String?
+  createdAt        DateTime      @default(now())
+  approvedAt       DateTime?
+  organisation     Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  alerts           Alert[]
+
+  @@unique([organisationId, code, version])
+  @@index([organisationId, code, status])
+}
+
+model Alert {
+  id               String             @id @default(uuid())
+  organisationId   String
+  transactionId    String
+  ruleVersionId    String
+  status           String             @default("open")
+  priority         Int
+  reason           String
+  createdAt        DateTime           @default(now())
+  organisation     Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  transaction      Transaction        @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  ruleVersion      RuleVersion        @relation(fields: [ruleVersionId], references: [id], onDelete: Restrict)
+  case             InvestigationCase?
+
+  @@unique([organisationId, transactionId, ruleVersionId])
+  @@index([organisationId, status, priority, createdAt])
+}
+
+model InvestigationCase {
+  id               String             @id @default(uuid())
+  organisationId   String
+  status           String             @default("open")
+  priority         Int
+  disposition      String?
+  assignedToUserId String?
+  openedByUserId   String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  closedAt         DateTime?
+  organisation     Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  alert            Alert              @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  alertId          String             @unique
+  notes            InvestigationNote[]
+
+  @@index([organisationId, status, priority, createdAt])
+  @@index([organisationId, assignedToUserId, status])
+}
+
+model InvestigationNote {
+  id               String             @id @default(uuid())
+  organisationId   String
+  caseId           String
+  authorUserId     String
+  body             String
+  createdAt        DateTime           @default(now())
+  investigationCase InvestigationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, caseId, createdAt])
+}
+
+model Anomaly {
+  id           String   @id @default(uuid())
+  anomalyScore Float
+  reason       String?  // Explanation for why this was flagged
+  isResolved   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+}
+
+model Report {
+  id        String   @id @default(uuid())
+  type      String
+  data      String
+  createdAt DateTime @default(now())
+}
+
+model AuditEvent {
+  id             String       @id @default(uuid())
+  organisationId String
+  actorUserId    String?
+  action         String
+  resourceType   String
+  resourceId     String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, createdAt])
+  @@index([actorUserId, createdAt])
+}
