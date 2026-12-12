@@ -5,7 +5,7 @@ services:
     plan: free
     rootDir: backend
     buildCommand: npm ci --include=dev && npm run build
-    startCommand: npx prisma migrate deploy && npm run start
+    startCommand: npx prisma migrate deploy && npm run provision:initial-admin && npm run start
     envVars:
       - key: DATABASE_URL
         fromDatabase:
