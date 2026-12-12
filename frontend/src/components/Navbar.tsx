@@ -58,7 +58,7 @@ export default function Navbar({ setIsAuthenticated, theme, setTheme, isOpen, se
             {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
           </button>
-          <Link to="#" className="menu-item">
+          <Link to="/settings" className="menu-item" onClick={() => setIsOpen(false)}>
             <Settings size={20} />
             <span>Settings</span>
           </Link>

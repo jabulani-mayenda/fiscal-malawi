@@ -52,6 +52,36 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
+export const changePassword = async (req: AuthenticatedRequest, res: Response) => {
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 256) {
+    return res.status(400).json({ error: 'Enter your current password and a new password of at least 12 characters.' });
+  }
+  if (currentPassword === newPassword) return res.status(400).json({ error: 'Choose a new password different from your current password.' });
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
+    if (!user || user.status !== 'active' || !(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(400).json({ error: 'Current password is incorrect.' });
+    }
+
+    const password = await bcrypt.hash(newPassword, 12);
+    await prisma.$transaction(async (db) => {
+      await db.user.update({ where: { id: user.id }, data: { password } });
+      await db.auditEvent.create({ data: {
+        organisationId: req.user!.organisationId,
+        actorUserId: user.id,
+        action: 'auth.password_changed',
+        resourceType: 'user',
+        resourceId: user.id,
+      } });
+    });
+    return res.json({ message: 'Password changed successfully.' });
+  } catch {
+    return res.status(500).json({ error: 'Unable to change password right now.' });
+  }
+};
+
 export const getOrganisations = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const memberships = await prisma.membership.findMany({

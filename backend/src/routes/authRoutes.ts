@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { login, getProfile, getOrganisations, selectOrganisation, createInvitation, listInvitations, revokeInvitation, acceptInvitation, acceptInvitationForExistingUser } from '../controllers/authController';
+import { login, changePassword, getProfile, getOrganisations, selectOrganisation, createInvitation, listInvitations, revokeInvitation, acceptInvitation, acceptInvitationForExistingUser } from '../controllers/authController';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware';
 import { rateLimit } from '../middleware/rateLimiter';
 
@@ -8,6 +8,7 @@ const loginLimiter = rateLimit(10, 15 * 60 * 1000);
 const invitationLimiter = rateLimit(10, 60 * 60 * 1000);
 
 router.post('/login', loginLimiter, login);
+router.post('/change-password', authenticateToken, changePassword);
 router.get('/me', authenticateToken, getProfile);
 router.get('/organisations', authenticateToken, getOrganisations);
 router.post('/select-organisation', authenticateToken, selectOrganisation);
