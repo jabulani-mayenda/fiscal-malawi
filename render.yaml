@@ -53,10 +53,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: fiscal-malawi-api
-          property: host
+        value: https://fiscal-malawi-api.onrender.com
 
 databases:
   - name: fiscal-malawi-db
