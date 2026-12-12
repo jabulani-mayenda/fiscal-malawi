@@ -29,13 +29,13 @@ This code is not certified or ready for production financial data. Use synthetic
 
    The tenant migration copies existing users into separate workspaces and associates their existing transactions. It removes the prototype user role and stored API/PayChangu credentials; those credentials are invalidated.
 
-4. Provision the first administrator through the operator-only script. On Render, add `FISCAL_BOOTSTRAP_EMAIL`, `FISCAL_BOOTSTRAP_PASSWORD` (12 or more characters), and `FISCAL_BOOTSTRAP_ORGANISATION` as environment variables on the `fiscal-malawi-api` service, then redeploy it. The start command applies migrations and runs the bootstrap script before starting the API. When no bootstrap variables are set, the script skips this step; if the email already exists, it also skips safely. Locally, set the same variables and run:
+4. Provision the first administrator through the operator-only script. On Render, add `FISCAL_BOOTSTRAP_EMAIL`, `FISCAL_BOOTSTRAP_PASSWORD` (12 or more characters), and `FISCAL_BOOTSTRAP_ORGANISATION` as environment variables on the `fiscal-malawi-api` service, then redeploy it. The start command applies migrations and runs the bootstrap script before starting the API. When no bootstrap variables are set, the script skips this step; if the email already exists, it skips unless `FISCAL_BOOTSTRAP_RESET=true`, which updates only that user's password for a one-time operator-requested reset. Locally, set the same variables and run:
 
    ```bash
    npm run provision:initial-admin
    ```
 
-   After the API logs that the initial administrator was provisioned, remove all three bootstrap variables from Render and redeploy. Use the email and password you supplied on the sign-in page. Public registration is disabled; organisation access must be provisioned by an authorised operator.
+   After the API logs that the initial administrator was provisioned or reset, remove the bootstrap variables and reset flag from Render and redeploy. Use the email and password you supplied on the sign-in page. Public registration is disabled; organisation access must be provisioned by an authorised operator.
 
 5. Start the API with `npm run dev`. The frontend runs separately from `frontend` with `npm install` and `npm run dev`.
 

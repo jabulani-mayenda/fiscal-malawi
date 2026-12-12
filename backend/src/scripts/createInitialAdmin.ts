@@ -9,9 +9,15 @@ async function main() {
   if (!email && !password && !organisationName) return;
   if (!email || !password || !organisationName) throw new Error('Set all three FISCAL_BOOTSTRAP_* variables to provision the initial administrator.');
   if (password.length < 12) throw new Error('FISCAL_BOOTSTRAP_PASSWORD must be at least 12 characters.');
-  if (await prisma.user.findUnique({ where: { email } })) return;
-
   const passwordHash = await bcrypt.hash(password, 12);
+  const existingUser = await prisma.user.findUnique({ where: { email } });
+  if (existingUser) {
+    if (process.env.FISCAL_BOOTSTRAP_RESET !== 'true') return;
+    await prisma.user.update({ where: { email }, data: { password: passwordHash } });
+    console.log('Initial administrator password reset. Remove the bootstrap credentials and reset flag from the environment.');
+    return;
+  }
+
   const organisation = await prisma.organisation.create({ data: {
     name: organisationName,
     memberships: { create: {
