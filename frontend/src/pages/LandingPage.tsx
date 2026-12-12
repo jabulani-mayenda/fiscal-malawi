@@ -16,7 +16,7 @@ export default function LandingPage() {
           <nav className="flex h-20 items-center justify-between">
             <Link to="/" aria-label="Fiscal Malawi home" className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#38c4df] text-[#211b79]"><Activity size={21} /></span>fiscal<span className="text-[#40c7e2]">malawi</span></Link>
             <div className="hidden items-center gap-8 text-sm font-semibold text-white/85 md:flex"><a href="#home" className="hover:text-white">Home</a><a href="#about" className="hover:text-white">About</a><a href="#services" className="inline-flex items-center gap-1 hover:text-white">Services <ChevronDown size={14} /></a><a href="#access" className="hover:text-white">Access</a></div>
-            <Link to="/login" className="rounded-md bg-[#36c4df] px-5 py-3 text-sm font-bold text-[#181654] shadow-lg shadow-black/10 transition hover:bg-[#62d8eb]">Sign in <ArrowRight className="ml-2 inline" size={15} /></Link>
+            <div className="flex items-center gap-3"><Link to="/login" className="hidden text-sm font-bold text-white/90 hover:text-white sm:inline">Sign in</Link><Link to="/register" className="rounded-md bg-[#36c4df] px-5 py-3 text-sm font-bold text-[#181654] shadow-lg shadow-black/10 transition hover:bg-[#62d8eb]">Create workspace <ArrowRight className="ml-2 inline" size={15} /></Link></div>
           </nav>
 
           <div id="home" className="grid min-h-[560px] items-center gap-8 pb-20 pt-8 md:grid-cols-2 md:pb-28">
@@ -24,8 +24,8 @@ export default function LandingPage() {
               <p className="mb-5 text-[11px] font-bold uppercase tracking-[.25em] text-[#55d5e9]">Financial activity · Malawi</p>
               <h1 className="font-sans text-5xl font-extrabold leading-[1.05] tracking-[-.04em] sm:text-6xl">Clearer review.<br />Stronger records.<br /><span className="text-[#44c8e1]">Better oversight.</span></h1>
               <p className="mt-6 max-w-lg text-base leading-7 text-indigo-100 sm:text-lg">A focused workspace for authorised teams to review transaction activity, follow up alerts, and keep decisions traceable.</p>
-              <div className="mt-8 flex flex-wrap gap-3"><Link to="/login" className="rounded-md bg-[#35c5e0] px-7 py-4 text-sm font-bold text-[#181654] transition hover:bg-[#65d8e9]">Open workspace <ArrowRight className="ml-2 inline" size={16} /></Link><a href="#services" className="rounded-md border border-white/70 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10">Explore platform</a></div>
-              <p id="access" className="mt-6 max-w-lg text-sm leading-6 text-indigo-200"><span className="font-semibold text-white">Need an account?</span> Access is provisioned by your organisation administrator. There is no public sign-up or default password. If you’re setting up this workspace, see the administrator setup steps in the project README.</p>
+              <div className="mt-8 flex flex-wrap gap-3"><Link to="/register" className="rounded-md bg-[#35c5e0] px-7 py-4 text-sm font-bold text-[#181654] transition hover:bg-[#65d8e9]">Register your organisation <ArrowRight className="ml-2 inline" size={16} /></Link><a href="#services" className="rounded-md border border-white/70 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10">Explore platform</a></div>
+              <p id="access" className="mt-6 max-w-lg text-sm leading-6 text-indigo-200"><span className="font-semibold text-white">Starting a workspace?</span> Register your organisation to create its workspace and the first administrator account.</p>
             </div>
 
             <div className="relative mx-auto w-full max-w-[570px] pb-8 pt-6">

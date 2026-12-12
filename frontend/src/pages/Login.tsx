@@ -130,6 +130,8 @@ export default function Login({ setIsAuthenticated }: LoginProps) {
             </button>
           </form>
 
+          <p className="mt-6 text-center text-sm text-slate-500">Setting up a company workspace? <Link to="/register" className="font-semibold text-indigo-700 hover:text-cyan-700">Register your organisation</Link></p>
+
         </div>
       </div>
     </div>

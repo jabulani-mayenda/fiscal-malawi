@@ -52,6 +52,65 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
+export const registerOrganisation = async (req: Request, res: Response) => {
+  const organisationName = typeof req.body?.organisationName === 'string' ? req.body.organisationName.trim() : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = req.body?.password;
+  if (organisationName.length < 2 || organisationName.length > 120) {
+    return res.status(400).json({ error: 'Organisation name must be between 2 and 120 characters.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return res.status(400).json({ error: 'Enter a valid email address.' });
+  }
+  if (typeof password !== 'string' || password.length < 12 || password.length > 256) {
+    return res.status(400).json({ error: 'Choose a password with at least 12 characters.' });
+  }
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret || Buffer.byteLength(jwtSecret, 'utf8') < 32) {
+    return res.status(503).json({ error: 'Authentication is not configured with a sufficiently strong secret.' });
+  }
+
+  try {
+    const passwordHash = await bcrypt.hash(password, 12);
+    const { organisation, user } = await prisma.$transaction(async (db) => {
+      const organisation = await db.organisation.create({
+        data: {
+          name: organisationName,
+          memberships: {
+            create: {
+              role: 'admin',
+              user: { create: { email, password: passwordHash } },
+            },
+          },
+        },
+        include: { memberships: { include: { user: true } } },
+      });
+      const user = organisation.memberships[0].user;
+      await db.auditEvent.create({ data: {
+        organisationId: organisation.id,
+        actorUserId: user.id,
+        action: 'organisation.registered',
+        resourceType: 'organisation',
+        resourceId: organisation.id,
+      } });
+      return { organisation, user };
+    });
+
+    const token = jwt.sign(
+      { userId: user.id, role: 'admin', email: user.email, organisationId: organisation.id },
+      jwtSecret,
+      { expiresIn: '15m', issuer: 'fiscal-malawi-api', audience: 'fiscal-malawi-web' }
+    );
+    return res.status(201).json({
+      token,
+      user: { id: user.id, email: user.email, role: 'admin', organisationId: organisation.id, organisationName: organisation.name },
+    });
+  } catch (error: any) {
+    if (error?.code === 'P2002') return res.status(409).json({ error: 'An account with this email already exists. Sign in or use a different email.' });
+    return res.status(500).json({ error: 'Unable to create your organisation right now.' });
+  }
+};
+
 export const changePassword = async (req: AuthenticatedRequest, res: Response) => {
   const { currentPassword, newPassword } = req.body ?? {};
   if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 256) {

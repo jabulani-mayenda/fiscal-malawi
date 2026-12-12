@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import AcceptInvitation from './pages/AcceptInvitation';
 import Settings from './pages/Settings';
+import RegisterOrganisation from './pages/RegisterOrganisation';
 import Navbar from './components/Navbar';
 import { useState, useEffect } from 'react';
 import { LayoutDashboard, Menu, Activity } from 'lucide-react';
@@ -58,6 +59,9 @@ function App() {
             } />
             <Route path="/login" element={
               !isAuthenticated ? <Login setIsAuthenticated={setIsAuthenticated} /> : <Navigate to="/dashboard" />
+            } />
+            <Route path="/register" element={
+              !isAuthenticated ? <RegisterOrganisation setIsAuthenticated={setIsAuthenticated} /> : <Navigate to="/dashboard" />
             } />
             <Route path="/accept-invitation" element={<AcceptInvitation onSessionExpired={() => setIsAuthenticated(false)} />} />
             <Route path="/settings" element={
